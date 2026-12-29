@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shah Noorul Tanfees | Freelance video editor and graphic designer</title>
+<meta name="description" content="Freelance video editor and graphic designer in India. Documentaries, music videos, podcasts, short clips, ads and thumbnails, made in After Effects, DaVinci Resolve and CapCut.">
+<link rel="canonical" href="https://shahtanfees.studio/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Shah Noorul Tanfees">
+<meta property="og:title" content="Shah Noorul Tanfees, video editor and graphic designer">
+<meta property="og:description" content="Documentaries, music videos, podcasts, short clips, ads, AI video and design. Scroll to play the reel.">
+<meta property="og:url" content="https://shahtanfees.studio/">
+<meta property="og:image" content="https://shahtanfees.studio/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The portfolio’s home page: the name Shah Noorul Tanfees beside a video preview, above an editing timeline">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#F2B632">
+<link rel="preconnect" href="https://res.cloudinary.com">
+<link rel="preload" href="/rethink-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<noscript><style>.stage{position:static;height:auto;overflow:visible}.view{overflow:visible;container-type:normal}.intro{position:static}#lower,.timeline,.monitor,#sound,#brief-band{display:none}#panels{padding:24px 4vw}</style></noscript>
+<!--facts-->
+</head>
+<body>
+<a class="skip" href="#about">Skip the reel</a>
+
+<div id="top"></div>
+<div class="reel" id="reel">
+  <div class="stage" id="stage">
+    <header>
+      <a class="logo" href="#top">Shah Tanfees</a>
+      <nav aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><button id="sound" type="button" aria-pressed="true"><i aria-hidden="true"><s></s><s></s><s></s></i><span>Sound on</span></button><a class="btn small" href="#contact">Contact</a></nav>
+    </header>
+    <main class="view" id="view">
+      <div class="intro" id="intro">
+        <div class="words">
+          <h1><span>Shah Noorul</span> <span>Tanfees</span></h1>
+          <p>Video editor and graphic designer. Scroll to play the reel, or drag the timeline.</p>
+          <p class="acts"><a class="btn" href="#work" data-play><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>Play the reel</a><a class="btn line" href="#contact">Start a project</a></p>
+        </div>
+        <figure class="monitor"><div id="slot"></div><figcaption><b id="clipname">Documentary</b><button type="button" id="hear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9zM16 8.5a5 5 0 010 7l-1.2-1.3a3 3 0 000-4.4z"/></svg><span>Tap for sound</span></button><span id="code">00:00:04:12</span></figcaption></figure>
+      </div>
+      <canvas id="screen" aria-hidden="true"></canvas>
+      <div id="foot" aria-hidden="true"></div>
+      <div class="lower" id="lower" aria-hidden="true"></div>
+      <div id="panels"><!--work--></div>
+    </main>
+    <section class="timeline" aria-label="Timeline of the work I do">
+      <button id="play" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playicon" d=""/></svg></button>
+      <div class="lane" id="lane" role="slider" tabindex="0" aria-label="Playhead" aria-valuemin="0">
+        <div class="strip" id="strip"><div class="ruler" id="ruler"></div><div class="clips" id="clips"></div></div>
+        <i class="head" id="head"></i>
+      </div>
+    </section>
+  </div>
+</div>
+
+<section id="about" class="band">
+  <div>
+    <h2>About</h2>
+    <p class="big">I’m Shah Noorul Tanfees. I edit video and design graphics, from long documentaries to clips that last a few seconds.</p>
+  </div>
+  <ul class="tools">
+    <li><b>After Effects</b>Motion graphics, titles and effects</li>
+    <li><b>DaVinci Resolve</b>Long edits, colour and sound</li>
+    <li><b>CapCut</b>Quick turnarounds and vertical clips</li>
+  </ul>
+</section>
+
+<section id="contact" class="band dark">
+  <div class="top"><h2>Contact me</h2><p>It’s <b id="mytime">now</b> where I am, in India.</p></div>
+  <ul class="ways" id="ways"><!--ways--></ul>
+  <p class="othermail"></p>
+</section>
+
+<section id="brief-band" class="band" aria-label="Project message">
+  <form id="brief" action="/api/message" method="post">
+    <h3>Tell me about the project</h3>
+    <fieldset id="b-types"><legend>What do you need?</legend></fieldset>
+    <label for="b-what">What is it about?</label><textarea id="b-what" name="what" rows="2" maxlength="4000" required placeholder="A 40-minute interview to cut down to 10"></textarea>
+    <div class="pair"><div><label for="b-when">When do you need it?</label><input id="b-when" maxlength="200" autocomplete="off" placeholder="In two weeks"></div>
+    <div><label for="b-link">Footage or reference link</label><input id="b-link" maxlength="500" autocomplete="off" inputmode="url" placeholder="YouTube or Drive link"></div></div>
+    <div class="pair"><div><label for="b-name">Your name</label><input id="b-name" maxlength="100" autocomplete="name" required></div>
+    <div><label for="b-from">Your email</label><input id="b-from" type="email" maxlength="200" autocomplete="email" placeholder="So I can reply" required></div></div>
+    <p class="pot" aria-hidden="true"><label for="b-site">Leave this empty</label><input id="b-site" tabindex="-1" autocomplete="off"></p>
+    <div class="acts"><button class="btn" id="b-send" type="submit">Send message</button><span id="b-note" role="status"></span></div>
+  </form>
+  <div class="chat">
+    <p>Prefer to chat? Send it yourself</p>
+    <output id="b-out" for="b-types b-what b-when b-link"></output>
+    <div class="acts"><a class="btn line" id="b-wa" href="#contact">Send on WhatsApp</a><a class="btn line" id="b-mail" href="#contact">Send by email</a><button class="btn line" id="b-copy" type="button">Copy</button></div>
+    <span id="b-say" role="status"></span>
+    <p class="othermail"></p>
+  </div>
+</section>
+
+<footer class="band dark"><span>© <span id="year">2026</span> Shah Noorul Tanfees</span><a href="#top">Back to top</a></footer>
+
+<dialog id="player" aria-label="Video player"><button class="btn" id="shut" type="button">Close</button><div id="screenbox"></div></dialog>
+<div id="cut" aria-hidden="true"></div>
+
+<script src="content.js"></script>
+<script src="scenes.js"></script>
+<script src="tube.js"></script>
+<script src="reel.js"></script>
+<script src="board.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

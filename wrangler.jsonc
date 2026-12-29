@@ -1,0 +1,11 @@
+{
+  "name": "portfolio-shahtanfees",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-17",
+  "assets": { "directory": "./dist" },
+  "observability": { "enabled": true },
+  // The contact form: where it sends from and to. The binding can email this one address only.
+  "vars": { "MAIL_FROM": "form@mail.shahtanfees.studio", "MAIL_TO": "shahtanfees@gmail.com" },
+  "send_email": [{ "name": "EMAIL", "destination_address": "shahtanfees@gmail.com" }],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "4101", "simple": { "limit": 3, "period": 60 } }]
+}
