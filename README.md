@@ -12,7 +12,7 @@ An interactive portfolio for a video editor and graphic designer. The whole page
 - **Slow, soft section changes.** Each kind of work opens on its footage and fades into the videos, at the same calm pace however fast someone scrolls.
 - **Sound that behaves.** Only one video is heard at a time: the one under the pointer on a computer, or the current one on a phone.
 - **A poster you can edit.** The graphic design section is a letter S with draggable points and four ink sets.
-- **A contact form with its own backend.** A small Cloudflare Worker checks each message, limits repeats and emails it, with the sender set as reply-to. The same text can also go by WhatsApp or email.
+- **A contact form with its own backend.** A small Cloudflare Worker checks each message, limits repeats and emails it, with the sender set as reply-to. The same text can also go by WhatsApp.
 - **Ready for search and sharing.** A share picture, structured data, a sitemap, and the page's words readable without JavaScript.
 - **The same design on phones,** fitted to touch, with the timeline running under a fixed playhead.
 - **Light on data.** Videos are sized for the screen, only nearby sections load, and slower devices get simpler motion.
@@ -21,7 +21,7 @@ An interactive portfolio for a video editor and graphic designer. The whole page
 
 ![The graphic design section, with the draggable letter S](docs/graphic-design.jpg)
 
-![The contact form, with the same message ready to send by WhatsApp or email](docs/contact-form.jpg)
+![The contact form, with the same message ready to send on WhatsApp](docs/contact-form.jpg)
 
 ![Four sections of the site at phone size](docs/phone.jpg)
 

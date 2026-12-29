@@ -79,7 +79,7 @@
   <form id="brief" action="/api/message" method="post">
     <h3>Tell me about the project</h3>
     <fieldset id="b-types"><legend>What do you need?</legend></fieldset>
-    <label for="b-what">What is it about?</label><textarea id="b-what" name="what" rows="2" maxlength="4000" required placeholder="A 40-minute interview to cut down to 10"></textarea>
+    <label for="b-what">What is it about?</label><textarea id="b-what" name="what" rows="2" maxlength="4000" autocomplete="off" required placeholder="A 40-minute interview to cut down to 10"></textarea>
     <div class="pair"><div><label for="b-when">How many days until you need it?</label><input id="b-when" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" placeholder="14"></div>
     <div><label for="b-link">Footage or reference link</label><input id="b-link" maxlength="500" autocomplete="off" inputmode="url" placeholder="YouTube or Drive link"></div></div>
     <div class="pair"><div><label for="b-name">Your name</label><input id="b-name" maxlength="100" autocomplete="off" placeholder="Your name" required></div>
