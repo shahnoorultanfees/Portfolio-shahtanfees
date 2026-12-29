@@ -118,7 +118,8 @@ form .chip{margin:0;font-weight:500;cursor:pointer}
 .chip input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}
 form{background:#fff;border-radius:8px;padding:clamp(18px,2.6vw,32px);display:grid;gap:6px}
 label{font-weight:600;margin-top:10px}label:first-child{margin:0}
-input,select,textarea{font:inherit;width:100%;min-height:46px;padding:9px 12px;border:1px solid #85828d;border-radius:5px;background:#fff;color:var(--ink);resize:vertical}
+input,select,textarea{font:inherit;width:100%;min-height:46px;padding:9px 12px;border:1px solid #85828d;border-radius:5px;background:#fff;color:var(--ink)}
+textarea{resize:none;field-sizing:content;min-height:100px;max-height:min(420px,60vh);overflow-y:auto}
 ::placeholder{color:#6f6c77}
 output{display:block;margin-top:18px;padding:14px 16px;background:#f1f0f3;border-radius:5px;white-space:pre-wrap;overflow-wrap:anywhere}
 form .acts{margin:16px 0 0}

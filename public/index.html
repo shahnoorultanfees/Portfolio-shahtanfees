@@ -80,7 +80,7 @@
     <h3>Tell me about the project</h3>
     <fieldset id="b-types"><legend>What do you need?</legend></fieldset>
     <label for="b-what">What is it about?</label><textarea id="b-what" name="what" rows="2" maxlength="4000" required placeholder="A 40-minute interview to cut down to 10"></textarea>
-    <div class="pair"><div><label for="b-when">When do you need it?</label><input id="b-when" maxlength="200" autocomplete="off" placeholder="In two weeks"></div>
+    <div class="pair"><div><label for="b-when">How many days until you need it?</label><input id="b-when" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" placeholder="14"></div>
     <div><label for="b-link">Footage or reference link</label><input id="b-link" maxlength="500" autocomplete="off" inputmode="url" placeholder="YouTube or Drive link"></div></div>
     <div class="pair"><div><label for="b-name">Your name</label><input id="b-name" maxlength="100" autocomplete="name" required></div>
     <div><label for="b-from">Your email</label><input id="b-from" type="email" maxlength="200" autocomplete="email" placeholder="So I can reply" required></div></div>
@@ -88,11 +88,10 @@
     <div class="acts"><button class="btn" id="b-send" type="submit">Send message</button><span id="b-note" role="status"></span></div>
   </form>
   <div class="chat">
-    <p>Prefer to chat? Send it yourself</p>
+    <p>Prefer to chat? Send it on WhatsApp</p>
     <output id="b-out" for="b-types b-what b-when b-link"></output>
-    <div class="acts"><a class="btn line" id="b-wa" href="#contact">Send on WhatsApp</a><a class="btn line" id="b-mail" href="#contact">Send by email</a><button class="btn line" id="b-copy" type="button">Copy</button></div>
+    <div class="acts"><a class="btn" id="b-wa" href="#contact">Send on WhatsApp</a><button class="btn line" id="b-copy" type="button">Copy</button></div>
     <span id="b-say" role="status"></span>
-    <p class="othermail"></p>
   </div>
 </section>
 

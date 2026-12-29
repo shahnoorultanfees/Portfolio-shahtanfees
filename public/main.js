@@ -99,10 +99,10 @@
   try { const o = JSON.parse(sessionStorage.brief || "{}"); ids.forEach(i => { if (o[i]) $(i).value = o[i]; }); if (o.type && $("b-" + o.type)) $("b-" + o.type).checked = true; } catch {}
   const write = () => {
     const ty = picked(), [what, when, link, name] = ids.map(i => $(i).value.trim());
-    $("b-out").textContent = [`Hi Shah, ${name ? `I’m ${name} and ` : ""}I’m looking for help with ${(type(ty) || TYPES[0]).ask}.`, what && `About it: ${what}`, when && `Needed by: ${when}`, link && `Link: ${link}`].filter(Boolean).join("\n");
+    $("b-out").textContent = [`Hi Shah, ${name ? `I’m ${name} and ` : ""}I’m looking for help with ${(type(ty) || TYPES[0]).ask}.`, what && `About it: ${what}`, when && `Needed in: ${when} ${when === "1" ? "day" : "days"}`, link && `Link: ${link}`].filter(Boolean).join("\n");
     $("brief-band").style.setProperty("--k", (type(ty) || TYPES[0]).colors[0]);
     if (wa) aim($("b-wa"), wa + "?text=" + enc($("b-out").textContent)); else $("b-wa")?.remove();
-    if (k.email) { const to = [k.email, "New project: " + (type(ty) || TYPES[0]).name, $("b-out").textContent]; aim($("b-mail"), MAIL[touch ? "app" : "gmail"](...to)); document.querySelectorAll("[data-mail]").forEach(a => aim(a, MAIL[a.dataset.mail](...to))); } else $("b-mail")?.remove();
+    if (k.email) { const to = [k.email, "New project: " + (type(ty) || TYPES[0]).name, $("b-out").textContent]; document.querySelectorAll("[data-mail]").forEach(a => aim(a, MAIL[a.dataset.mail](...to))); }
     $("b-say").textContent = $("b-note").textContent = ""; try { sessionStorage.brief = JSON.stringify({ type: ty, ...Object.fromEntries(ids.map(i => [i, $(i).value])) }); } catch {}
   };
   document.querySelectorAll(".othermail").forEach(p => {
@@ -110,7 +110,9 @@
     p.innerHTML = `<span>Or use</span> ${touch ? `<a data-mail="gmail">Gmail</a>` : `<a data-mail="app">Mail app</a>`} <a data-mail="outlook">Outlook</a> <button type="button">Copy address</button>`;
     const b = p.querySelector("button"); b.addEventListener("click", async () => { try { await navigator.clipboard.writeText(k.email); b.textContent = "Address copied"; } catch { b.textContent = k.email; } setTimeout(() => { b.textContent = "Copy address"; }, 2500); });
   });
-  $("brief").addEventListener("input", write); write();
+  const digits = () => { const w = $("b-when"), v = w.value.replace(/\D/g, ""); if (v !== w.value) w.value = v; }; // days: numbers only
+  const grow = () => { const t = $("b-what"); if (CSS.supports("field-sizing", "content")) return; t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; }; // the box grows with the message
+  $("brief").addEventListener("input", () => { digits(); grow(); write(); }); digits(); grow(); write();
   $("b-copy").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText($("b-out").textContent); $("b-say").textContent = "Copied. Paste it into Discord or anywhere else."; }
     catch { getSelection().selectAllChildren($("b-out")); $("b-say").textContent = "Selected. Press copy on your device."; }
@@ -125,7 +127,7 @@
       const [what, when, link, name, email] = ids.map(i => $(i).value.trim());
       const res = await fetch("/api/message", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: type(picked())?.name, what, when, link, name, email, site: $("b-site").value, took: Date.now() - opened }), signal: AbortSignal.timeout?.(20000) });
       const out = await res.json().catch(() => ({})); if (!res.ok || !out.ok) throw new Error(out.error || "");
-      ["b-what", "b-when", "b-link"].forEach(i => { $(i).value = ""; }); write(); say(`Sent. I’ll reply to ${email}.`);
+      ["b-what", "b-when", "b-link"].forEach(i => { $(i).value = ""; }); grow(); write(); say(`Sent. I’ll reply to ${email}.`);
     } catch (err) { say((err.name === "Error" && err.message) || "That didn’t send. Please try again, or use WhatsApp or email.", true); }
     b.disabled = false; b.textContent = "Send message";
   });

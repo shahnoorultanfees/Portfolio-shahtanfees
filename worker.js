@@ -27,8 +27,8 @@ export default {
     if (!name || !what) return reply(400, { error: "Please add your name and what the project is about." });
     if (!/^[^\s@<>"(),;:\\]+@[^\s@<>"(),;:\\]+\.[^\s@<>"(),;:\\]{2,}$/.test(email)) return reply(400, { error: "Please check your email address." });
 
-    const when = line(data.when, 200), link = line(data.link, 500);
-    const details = [`Work: ${type}`, when && `Needed by: ${when}`, link && `Link: ${link}`, `Email: ${email}`].filter(Boolean).join("\n");
+    const when = line(data.when, 10).replace(/\D/g, "").slice(0, 3), link = line(data.link, 500);
+    const details = [`Work: ${type}`, when && `Needed in: ${when} ${when === "1" ? "day" : "days"}`, link && `Link: ${link}`, `Email: ${email}`].filter(Boolean).join("\n");
     const body = [`${name} sent you a message from your website.`, details, what, `Press reply to answer ${name}.`].join("\n\n");
     try {
       await env.EMAIL.send({ from: { email: env.MAIL_FROM, name: "Portfolio form" }, to: env.MAIL_TO, replyTo: { email, name }, subject: `New project: ${type}, from ${name}`, text: body });
