@@ -95,15 +95,16 @@
   $("b-types").insertAdjacentHTML("beforeend", TYPES.map((x, n) => `<label class="chip" style="--k:${x.colors[0]}"><input type="radio" name="type" id="b-${x.id}" value="${x.id}"${n ? "" : " checked"}><span>${esc(x.name)}</span></label>`).join(""));
   const picked = () => document.querySelector("#b-types :checked")?.value;
   function pick(id) { const r = $("b-" + id); if (r) { r.checked = true; r.dispatchEvent(new Event("input", { bubbles: true })); } }
+  // The project text survives a reload. The name and email are never kept.
   const ids = ["b-what", "b-when", "b-link", "b-name", "b-from"];
-  try { const o = JSON.parse(sessionStorage.brief || "{}"); ids.forEach(i => { if (o[i]) $(i).value = o[i]; }); if (o.type && $("b-" + o.type)) $("b-" + o.type).checked = true; } catch {}
+  try { const o = JSON.parse(sessionStorage.brief || "{}"); ids.slice(0, 3).forEach(i => { if (o[i]) $(i).value = o[i]; }); if (o.type && $("b-" + o.type)) $("b-" + o.type).checked = true; } catch {}
   const write = () => {
     const ty = picked(), [what, when, link, name] = ids.map(i => $(i).value.trim());
     $("b-out").textContent = [`Hi Shah, ${name ? `I’m ${name} and ` : ""}I’m looking for help with ${(type(ty) || TYPES[0]).ask}.`, what && `About it: ${what}`, when && `Needed in: ${when} ${when === "1" ? "day" : "days"}`, link && `Link: ${link}`].filter(Boolean).join("\n");
     $("brief-band").style.setProperty("--k", (type(ty) || TYPES[0]).colors[0]);
     if (wa) aim($("b-wa"), wa + "?text=" + enc($("b-out").textContent)); else $("b-wa")?.remove();
     if (k.email) { const to = [k.email, "New project: " + (type(ty) || TYPES[0]).name, $("b-out").textContent]; document.querySelectorAll("[data-mail]").forEach(a => aim(a, MAIL[a.dataset.mail](...to))); }
-    $("b-say").textContent = $("b-note").textContent = ""; try { sessionStorage.brief = JSON.stringify({ type: ty, ...Object.fromEntries(ids.map(i => [i, $(i).value])) }); } catch {}
+    $("b-say").textContent = $("b-note").textContent = ""; try { sessionStorage.brief = JSON.stringify({ type: ty, ...Object.fromEntries(ids.slice(0, 3).map(i => [i, $(i).value])) }); } catch {}
   };
   document.querySelectorAll(".othermail").forEach(p => {
     if (!k.email) return p.remove();
