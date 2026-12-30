@@ -9,7 +9,7 @@ An interactive portfolio for a video editor and graphic designer. The whole page
 ## What it does
 
 - **One timeline runs the page.** Scrolling, dragging the playhead and playback all move the same timeline, and the playhead follows the video that is playing.
-- **Slow, soft section changes.** Each kind of work opens on its footage and fades into the videos, at the same calm pace however fast someone scrolls.
+- **Slow, soft section changes.** Each kind of work opens on its footage and glides into the videos, at the same calm pace however fast someone scrolls.
 - **Sound that behaves.** Only one video is heard at a time: the one under the pointer on a computer, or the current one on a phone.
 - **A poster you can edit.** The graphic design section is a letter S with draggable points and four ink sets.
 - **A contact form with its own backend.** A small Cloudflare Worker checks each message, limits repeats and emails it, with the sender set as reply-to. The same text can also go by WhatsApp.

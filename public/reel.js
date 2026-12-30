@@ -46,10 +46,10 @@ const Reel = (() => {
   const bar = document.querySelector("meta[name=theme-color]"), tint = () => { bar.content = stage.classList.contains("playing") ? INK : TYPES[Math.max(now, 0)].colors[0]; };
 
   // ---- State
-  let auto = 4.5, playing = !still.matches, seen = true, held = false, last = 0, pos = scrollY, key = "", now = -1, live = "", settle, atTop = true, tall = 0, box = null;
+  let auto = 4.5, playing = !still.matches, seen = true, held = false, last = 0, pos = scrollY, key = "", now = -1, live = "", settle, atTop = true, tall = 0, box = null, bars = null;
   const vh = () => stage.offsetHeight, yOf = (i, u) => vh() * (1 + (i + u) * SEG), yFor = at => yOf(...locate(at));
-  const size = () => { const was = tall && scrollY > tall ? (scrollY - tall) / (tall * SEG) : -1; tall = vh(); SEG = small.matches ? 1.25 : 1.5; $("reel").style.height = tall * (2.25 + TYPES.length * SEG) + "px"; key = ""; box = null; panels.forEach(p => { p.base = null; }); if (was >= 0 && was < TYPES.length) { scrollTo(0, tall * (1 + was * SEG)); pos = mine = scrollY; } }; // turning the phone keeps your place
-  const moves = () => strip.offsetWidth > lane.clientWidth + 1;
+  const size = () => { const was = tall && scrollY > tall ? (scrollY - tall) / (tall * SEG) : -1; tall = vh(); SEG = small.matches ? 1.25 : 1.5; $("reel").style.height = tall * (2.25 + TYPES.length * SEG) + "px"; key = ""; box = bars = null; panels.forEach(p => { p.base = null; }); if (was >= 0 && was < TYPES.length) { scrollTo(0, tall * (1 + was * SEG)); pos = mine = scrollY; } }; // turning the phone keeps your place
+  const rail = () => bars ||= { L: strip.offsetWidth, W: lane.clientWidth }, moves = () => rail().L > rail().W + 1;
   lane.setAttribute("aria-valuemax", total);
 
   const icon = () => { $("play").setAttribute("aria-label", playing ? "Pause" : "Play"); $("playicon").setAttribute("d", playing ? "M6 4h4v16H6zM14 4h4v16h-4z" : "M7 4l13 8-13 8z"); };
@@ -123,7 +123,7 @@ const Reel = (() => {
 
   // One layer is on screen at a time: the drawn scene of a section, or its videos. A section with
   // footage of its own is a single layer: its videos start large, then glide into their frames.
-  let layer = "";
+  let layer = "", grown = -1;
   const turn = (name, i) => {
     if (name === layer) return; layer = name;
     const p = panels[i], large = name[0] === "c", film = !large || p.own;
@@ -132,15 +132,17 @@ const Reel = (() => {
   };
   // Puts a row of videos at its place between large (the whole picture fits the given box) and its frame.
   const place = (p, x, y, w, h, full) => {
-    const e = ease(p.g); if (e === 1) { p.row.style.transform = ""; return; }
+    const e = ease(p.g); if (e === 1) { put(p.row, "transform", ""); return; }
     const a = p.shots[0], z = p.shots[p.shots.length - 1];
-    if (!full) p.base = null; // the title page is still changing size
     const b = p.base ||= { x: p.row.offsetLeft, y: p.row.offsetTop, l: a.offsetLeft, t: a.offsetTop, w: z.offsetLeft + z.offsetWidth - a.offsetLeft, h: a.offsetHeight };
     const peek = full && small.matches && p.shots.length > 1, s = peek ? h / b.h : Math.min(w / b.w, h / b.h); // phones show the first clip large and the next one beside it
     const left = peek ? 0 : x + (w - b.w * s) / 2 - b.x - b.l * s, top = y + (h - b.h * s) / 2 - b.y - b.t * s;
-    p.row.style.transform = `translate(${mix(left, 0, e)}px,${mix(top, 0, e)}px) scale(${mix(s, 1, e)})`;
+    put(p.row, "transform", `translate(${mix(left, 0, e)}px,${mix(top, 0, e)}px) scale(${mix(s, 1, e)})`);
   };
 
+  // Scrolling runs this every frame, so it measures the page only when its size changes and writes only what changed.
+  const put = (el, k, v) => { if ((el._ ||= {})[k] !== v) { el._[k] = v; k === "text" ? el.textContent = v : k in el.style ? el.style[k] = v : el.setAttribute(k, v); } };
+  const [line1, line2] = document.querySelectorAll("h1 span"), intro = $("intro"), fades = [...intro.querySelectorAll("p,figcaption")], code = $("code"), head = $("head");
   const show = () => {
     const H = tall, I = clamp(pos / H), q = clamp((pos - H) / (H * SEG), 0, TYPES.length - .0001), top = I < .02, k = ease((I - .05) / .95);
     if (top !== atTop) { atTop = top; mixer(); }
@@ -151,28 +153,29 @@ const Reel = (() => {
     const x = TYPES[i];
 
     // title page opens into the reel
-    stage.style.setProperty("--i", small.matches ? +(I > .55) : k.toFixed(3)); // phones resize the timeline once, not every frame
+    const grow = small.matches ? +(I > .55) : +k.toFixed(3); // phones resize the timeline once, not every frame
+    if (grow !== grown) { grown = grow; stage.style.setProperty("--i", grow); box = null; panels[i].base = null; }
     if (stage.classList.contains("playing") !== I > .55) { stage.classList.toggle("playing", I > .55); tint(); }
-    if (I < 1 || !box || box.I < 1) box = { V: view.getBoundingClientRect(), S: slot.getBoundingClientRect(), I }; // measured only while the page opens
+    box ||= { V: view.getBoundingClientRect(), S: slot.getBoundingClientRect() };
     const { V, S } = box, W = V.width, h = V.height, w = mix(S.width, W, k), hh = mix(S.height, h, k), X = mix(S.left - V.left, 0, k), Y = mix(S.top - V.top, 0, k);
-    Object.assign(screen.style, { width: w + "px", height: hh + "px", transform: `translate(${X}px,${Y}px)`, borderRadius: 6 * (1 - k) + "px" }); foot.style.cssText = screen.style.cssText;
-    const [a, b] = document.querySelectorAll("h1 span"); a.style.transform = `translateX(${-W * .9 * k}px)`; b.style.transform = `translateX(${-W * .55 * k}px)`;
-    $("intro").style.visibility = I >= 1 ? "hidden" : ""; $("intro").querySelectorAll("p,figcaption").forEach(p => { p.style.opacity = clamp(1 - I * 3.2); });
+    [screen, foot].forEach(el => { put(el, "width", w + "px"); put(el, "height", hh + "px"); put(el, "transform", `translate(${X}px,${Y}px)`); put(el, "borderRadius", 6 * (1 - k) + "px"); });
+    put(line1, "transform", `translateX(${-W * .9 * k}px)`); put(line2, "transform", `translateX(${-W * .55 * k}px)`);
+    put(intro, "visibility", I >= 1 ? "hidden" : ""); fades.forEach(p => put(p, "opacity", String(clamp(1 - I * 3.2))));
 
     if (now !== i) { now = i; near(i); root.style.setProperty("--c", x.colors[0]); tint(); $("clipname").textContent = lower.textContent = x.name; clips.forEach((c, n) => c.classList.toggle("now", n === i)); }
     const name = (I >= 1 && u > .46 ? "p" : "c") + i, own = panels[i].own; turn(name, i);
     foot.classList.toggle("on", own && I < 1);
-    if (own) { const p = panels[i]; p.el.classList.toggle("title", I < 1); p.el.inert = I < 1; place(p, X, Y, w, hh, I >= 1); if (I < 1) p.base = null; }
+    if (own) { const p = panels[i]; p.el.classList.toggle("title", I < 1); if (p.el.inert !== I < 1) p.el.inert = I < 1; place(p, X, Y, w, hh, I >= 1); }
     lower.classList.toggle("on", name[0] === "c" && I > .8);
     if (name[0] === "c" && !own) drawScene(screen, x.id, I >= 1 ? Math.min(.999, u / .6) : u, x.colors);
     start(own ? "p" + i : name);
 
     // timeline
-    const P = at / total, L = strip.offsetWidth, two = n => String(n).padStart(2, "0");
-    if (moves()) { const mid = lane.clientWidth / 2; strip.style.transform = `translateX(${mid - P * L}px)`; $("head").style.transform = `translateX(${mid}px)`; }
-    else { strip.style.transform = ""; $("head").style.transform = `translateX(${P * L}px)`; }
-    $("code").textContent = `00:00:${two(Math.floor(at))}:${two(Math.floor(at % 1 * 24))}`;
-    lane.setAttribute("aria-valuenow", at.toFixed(1)); lane.setAttribute("aria-valuetext", `${x.name}, ${Math.floor(at)} seconds`);
+    const P = at / total, L = rail().L, two = n => String(n).padStart(2, "0");
+    if (moves()) { const mid = rail().W / 2; put(strip, "transform", `translateX(${mid - P * L}px)`); put(head, "transform", `translateX(${mid}px)`); }
+    else { put(strip, "transform", ""); put(head, "transform", `translateX(${P * L}px)`); }
+    if (I < .4) put(code, "text", `00:00:${two(Math.floor(at))}:${two(Math.floor(at % 1 * 24))}`); // out of sight after that
+    put(lane, "aria-valuenow", at.toFixed(0)); put(lane, "aria-valuetext", `${x.name}, ${Math.floor(at)} seconds`);
     view.dataset.at = at;
   };
 
@@ -207,6 +210,7 @@ const Reel = (() => {
   addEventListener("touchstart", () => { finger = true; }, { passive: true }); ["touchend", "touchcancel"].forEach(n => addEventListener(n, e => { if (!e.touches.length) { finger = false; touched = performance.now(); } }, { passive: true }));
 
   new ResizeObserver(size).observe(stage); size(); icon(); show();
+  document.fonts?.ready.then(() => { box = bars = null; panels.forEach(p => { p.base = null; }); key = ""; }); // the text may change height once its font is in
   new IntersectionObserver(([e]) => { const was = seen; seen = e.isIntersecting; if (!seen) stop(); else if (!was) { last = performance.now(); key = ""; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); } }).observe(stage);
   cancelAnimationFrame(raf); raf = requestAnimationFrame(t => { last = t; tick(t); });
   return { yFor, videoId, play: () => { setSound(true); if (!still.matches) setTimeout(() => setPlay(true), 120); }, sound: () => sound, hold: v => { held = v; stop(); key = ""; } };

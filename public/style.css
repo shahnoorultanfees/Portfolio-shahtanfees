@@ -42,6 +42,7 @@ figcaption{display:flex;justify-content:space-between;align-items:center;gap:12p
 .own .copy>*{--n:.55s}.own .copy>:nth-child(2){--n:.63s}.own .copy>:nth-child(3){--n:.71s}
 .open .copy{visibility:hidden;transition:visibility 0s .5s}
 .own .shot .tag{transition:opacity .5s .7s}.open .shot .tag{opacity:0;transition:opacity .3s}
+#strip,#head,.on.own .screens{will-change:transform}#code{contain:layout paint}
 .panel.title{background:none}.panel.title .screens{overflow:visible!important}
 .panel{position:absolute;inset:0;background:var(--ink);color:#fff;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(20px,4vw,64px);align-items:center;padding-inline:max(16px,calc((100vw - 1320px)/2),4vw)}
 .panel.tall{grid-template-columns:minmax(0,1fr) auto}
