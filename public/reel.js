@@ -1,6 +1,6 @@
 /* The scrolling reel. Scroll position drives one timeline: first the preview
-   grows to fill the page, then each kind of work shows its footage and
-   fades into the videos. Scrolling decides what is on screen; the fades run at their own
+   grows to fill the page, then each kind of work shows its footage
+   large, and the same videos glide into their frames without stopping. Scrolling decides what is on screen; the fades run at their own
    slow pace in the stylesheet, so they stay smooth however fast someone scrolls. */
 const Reel = (() => {
   const $ = id => document.getElementById(id), root = document.documentElement;
@@ -25,21 +25,17 @@ const Reel = (() => {
   const cloud = (u, how, jpg) => { u = u.replace("/upload/", `/upload/${how}/`); return jpg ? u.replace(/\.\w+$/, ".jpg") : u; };
   $("panels").innerHTML = TYPES.map(x => {
     const mine = WORK.filter(w => w.type === x.id), tall = !!mine[0]?.tall, list = mine.filter(w => !!w.tall === tall).slice(0, tall ? 3 : 1), ref = list.find(w => w.reference);
-    return `<article class="panel${tall ? " tall" : ""}" style="--k:${x.colors[0]};--d:${x.colors[1]}"><div class="copy"><h2>${esc(x.name)}</h2><p>${esc(x.text)}</p>${ref ? `<p class="credit">Style reference: video by ${esc(ref.reference)}, not my work.</p>` : ""}<p class="acts"><a class="btn" href="#contact" data-ask="${x.id}">Start one like this</a></p></div><div class="screens">${x.id === "design" && !list.length ? `<div class="board" id="board"></div>` : list.map(w => {
+    return `<article class="panel${tall ? " tall" : ""}${list.some(w => w.video) ? " own" : ""}" style="--k:${x.colors[0]};--d:${x.colors[1]}"><div class="copy"><h2>${esc(x.name)}</h2><p>${esc(x.text)}</p>${ref ? `<p class="credit">Style reference: video by ${esc(ref.reference)}, not my work.</p>` : ""}<p class="acts"><a class="btn" href="#contact" data-ask="${x.id}">Start one like this</a></p></div><div class="screens">${x.id === "design" && !list.length ? `<div class="board" id="board"></div>` : list.map(w => {
       const id = videoId(w.youtube), s = w.start || 0;
       return `<button class="shot" type="button" data-watch="${WORK.indexOf(w)}"${id ? ` data-yt="${id}" data-from="${s}"` : ""} aria-label="Watch ${esc(w.title)}"><img alt="${esc(`${w.title}: ${x.name.toLowerCase()}`)}" data-src="${id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : esc(cloud(w.video, `so_${s + 1},${PIC(tall)}`, true))}">${id ? "" : `<video muted loop playsinline preload="none" src="${esc(cloud(w.video, `so_${s},du_${(w.end || s + 10) - s},${MP4(tall)}`))}"></video>`}<span class="tag"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg><span>${esc(w.title)}</span></span></button>`;
     }).join("")}</div></article>`;
   }).join("");
-  // Real footage behind the title page and at the start of each section, where there is some.
-  const own = TYPES.map(x => WORK.filter(w => w.type === x.id && w.video)), first = i => own[i].filter(w => !!w.tall === !!own[i][0].tall).slice(0, own[i][0].tall ? 3 : 1);
-  foot.innerHTML = TYPES.map((x, i) => own[i].length ? `<div class="reelcut${own[i][0].tall ? " tall" : ""}">${first(i).map(w => { const a = w.start || 0; return `<video muted loop playsinline preload="none" data-poster="${esc(cloud(w.video, `so_${a + 1},${PIC(w.tall)}`, true))}" src="${esc(cloud(w.video, `so_${a},du_${(w.end || a + 10) - a},${MP4(w.tall)}`))}"></video>`; }).join("")}</div>` : `<div class="reelcut" hidden></div>`).join("");
-  const cuts = [...foot.children].map(el => ({ el, shots: [...el.children] }));
-  const panels = [...document.querySelectorAll(".panel")].map(el => ({ el, shots: [...el.querySelectorAll(".shot")] }));
+  const panels = [...document.querySelectorAll(".panel")].map(el => ({ el, own: el.classList.contains("own"), row: el.querySelector(".screens"), shots: [...el.querySelectorAll(".shot")], g: 0, base: null })); // own: has footage of its own, g: 0 large, 1 in its frame
   const clips = [...document.querySelectorAll(".clip")];
   document.querySelectorAll(".shot video").forEach(v => { v.muted = true; v.style.opacity = 0; v.addEventListener("playing", () => { v.style.opacity = 1; }); });
 
   // Pictures load for the section on screen and the ones beside it, not for the whole page.
-  const near = i => [i, i + 1, i - 1].forEach(n => { const k = (n + TYPES.length) % TYPES.length; cuts[k].shots.forEach(v => { if (v.dataset.poster) { v.poster = v.dataset.poster; delete v.dataset.poster; } }); panels[k].el.querySelectorAll("img[data-src]").forEach(m => { m.src = m.dataset.src; m.removeAttribute("data-src"); }); });
+  const near = i => [i, i + 1, i - 1].forEach(n => { const k = (n + TYPES.length) % TYPES.length; panels[k].el.querySelectorAll("img[data-src]").forEach(m => { m.src = m.dataset.src; m.removeAttribute("data-src"); }); });
 
   // Weak phones and computers get lighter motion: from the start when they say so, or once scrolling turns out slow.
   let lite = false, slow = 0; const lighten = () => { lite = true; root.classList.add("lite"); };
@@ -52,7 +48,7 @@ const Reel = (() => {
   // ---- State
   let auto = 4.5, playing = !still.matches, seen = true, held = false, last = 0, pos = scrollY, key = "", now = -1, live = "", settle, atTop = true, tall = 0, box = null;
   const vh = () => stage.offsetHeight, yOf = (i, u) => vh() * (1 + (i + u) * SEG), yFor = at => yOf(...locate(at));
-  const size = () => { const was = tall && scrollY > tall ? (scrollY - tall) / (tall * SEG) : -1; tall = vh(); SEG = small.matches ? 1.25 : 1.5; $("reel").style.height = tall * (2.25 + TYPES.length * SEG) + "px"; key = ""; box = null; if (was >= 0 && was < TYPES.length) { scrollTo(0, tall * (1 + was * SEG)); pos = mine = scrollY; } }; // turning the phone keeps your place
+  const size = () => { const was = tall && scrollY > tall ? (scrollY - tall) / (tall * SEG) : -1; tall = vh(); SEG = small.matches ? 1.25 : 1.5; $("reel").style.height = tall * (2.25 + TYPES.length * SEG) + "px"; key = ""; box = null; panels.forEach(p => { p.base = null; }); if (was >= 0 && was < TYPES.length) { scrollTo(0, tall * (1 + was * SEG)); pos = mine = scrollY; } }; // turning the phone keeps your place
   const moves = () => strip.offsetWidth > lane.clientWidth + 1;
   lane.setAttribute("aria-valuemax", total);
 
@@ -86,13 +82,12 @@ const Reel = (() => {
   // so until then the videos play silently and the first click anywhere starts the sound.
   let sound = true, blocked = false, lead = null;
   const label = () => { document.documentElement.classList.toggle("silent", sound && blocked); $("sound").setAttribute("aria-pressed", sound && !blocked); $("sound").lastElementChild.textContent = !sound ? "Sound off" : blocked ? "Tap for sound" : "Sound on"; };
-  const units = () => !live ? [] : (live[0] === "p" ? panels : cuts)[+live.slice(1)].shots, video = s => s.matches("video") ? s : s.querySelector("video");
+  const units = () => live[0] === "p" ? panels[+live.slice(1)].shots : [], video = s => s.querySelector("video");
   const mixer = () => {
     const list = units(); if (!list.includes(lead)) lead = list[0];
     list.forEach(s => {
-      if (!s.offsetParent && s.matches("video")) return;
       const on = sound && !blocked && !held && s === lead, v = video(s); s.classList.toggle("heard", on && list.length > 1);
-      if (v) { v.muted = !on; if (!playing || small.matches && s !== lead && live[0] === "p") v.pause(); else if (v.paused && !held) v.play().catch(e => { if (e.name !== "NotAllowedError" || !on) return; blocked = true; label(); v.muted = true; v.play().catch(() => {}); }); }
+      if (v) { v.muted = !on; if (!playing || small.matches && s !== lead && !atTop) v.pause(); else if (v.paused && !held) v.play().catch(e => { if (e.name !== "NotAllowedError" || !on) return; blocked = true; label(); v.muted = true; v.play().catch(() => {}); }); }
       if (s.tube) { s.tube.sound(on); held || !playing ? s.tube.pause() : s.tube.play(); }
     });
   };
@@ -106,6 +101,7 @@ const Reel = (() => {
     const far = row.scrollWidth - row.clientWidth; if (!p.byHand || far < 8) return;
     lead = p.shots[Math.round(row.scrollLeft / far * (p.shots.length - 1))]; mixer(); }, 90); }, { passive: true }); });
 
+  const GLIDE = 1.3; // seconds from large to framed
   const FADE = 1100; // a little longer than the fades in the stylesheet
   const stop = soft => { // a section that fades out goes silent at once, and stops when it is out of sight
     clearTimeout(settle);
@@ -118,47 +114,58 @@ const Reel = (() => {
   };
   const start = name => {
     if (live === name || document.hidden) return; stop(true); live = name; mixer(); if (!playing || held) return;
-    if (!thrifty) { const n = +name.slice(1), next = cuts[(n + 1) % cuts.length].shots, here = panels[n].shots.map(video); (phone || lite ? [next[0], here[0]] : next.concat(here)).forEach(v => { if (v) v.preload = "auto"; }); }
+    if (!thrifty) { const n = +name.slice(1), next = panels[(n + 1) % panels.length].shots.map(video), here = panels[n].shots.map(video); (phone || lite ? [next[0], here[0]] : next.concat(here)).forEach(v => { if (v) v.preload = "auto"; }); }
     settle = setTimeout(() => units().forEach(s => {
       if (!s.dataset.yt || s.tube) return;
       s.tube = Tube({ id: s.dataset.yt, start: +s.dataset.from, onblocked: () => { if (sound && !blocked) { blocked = true; label(); } } }); s.insertBefore(s.tube.el, s.querySelector(".tag")); mixer();
     }), 450);
   };
 
-  // One layer is on screen at a time: the footage or the drawn scene of a section, or its videos.
+  // One layer is on screen at a time: the drawn scene of a section, or its videos. A section with
+  // footage of its own is a single layer: its videos start large, then glide into their frames.
   let layer = "";
   const turn = (name, i) => {
     if (name === layer) return; layer = name;
-    const film = name[0] === "c" && own[i].length > 0, draw = name[0] === "c" && !film;
-    if (film) { // footage that is out of sight changes at once, the rest fades
-      foot.classList.toggle("snap", !foot.classList.contains("on")); cuts.forEach((c, n) => c.el.classList.toggle("on", n === i)); foot.offsetWidth;
-    }
-    foot.classList.toggle("on", film); screen.classList.toggle("on", draw); panels.forEach((p, n) => p.el.classList.toggle("on", name === "p" + n));
+    const p = panels[i], large = name[0] === "c", film = !large || p.own;
+    if (p.own && getComputedStyle(p.el).visibility === "hidden") { p.g = large ? 0 : 1; p.row.scrollLeft = 0; } // out of sight, so nothing to glide from
+    p.el.classList.toggle("open", large); screen.classList.toggle("on", !film); panels.forEach((o, n) => o.el.classList.toggle("on", film && n === i));
+  };
+  // Puts a row of videos at its place between large (the whole picture fits the given box) and its frame.
+  const place = (p, x, y, w, h, full) => {
+    const e = ease(p.g); if (e === 1) { p.row.style.transform = ""; return; }
+    const a = p.shots[0], z = p.shots[p.shots.length - 1];
+    if (!full) p.base = null; // the title page is still changing size
+    const b = p.base ||= { x: p.row.offsetLeft, y: p.row.offsetTop, l: a.offsetLeft, t: a.offsetTop, w: z.offsetLeft + z.offsetWidth - a.offsetLeft, h: a.offsetHeight };
+    const peek = full && small.matches && p.shots.length > 1, s = peek ? h / b.h : Math.min(w / b.w, h / b.h); // phones show the first clip large and the next one beside it
+    const left = peek ? 0 : x + (w - b.w * s) / 2 - b.x - b.l * s, top = y + (h - b.h * s) / 2 - b.y - b.t * s;
+    p.row.style.transform = `translate(${mix(left, 0, e)}px,${mix(top, 0, e)}px) scale(${mix(s, 1, e)})`;
   };
 
   const show = () => {
     const H = tall, I = clamp(pos / H), q = clamp((pos - H) / (H * SEG), 0, TYPES.length - .0001), top = I < .02, k = ease((I - .05) / .95);
-    if (top !== atTop) { atTop = top; }
+    if (top !== atTop) { atTop = top; mixer(); }
     let i, u, at;
     if (I >= 1) { i = Math.floor(q); u = q - i; if (runOn !== i) { run = 0; runOn = -1; } at = starts[i] + (u + (1 - u) * run) * TYPES[i].seconds; }
     else { at = top ? auto : auto * (1 - ease(I / .9)); [i, u] = I > .2 ? [0, 0] : locate(auto); }
-    const id = [pos.toFixed(1), at.toFixed(3), H].join(); if (id === key) return; key = id;
+    const id = [pos.toFixed(1), at.toFixed(3), H, panels[i].g].join(); if (id === key) return; key = id;
     const x = TYPES[i];
 
     // title page opens into the reel
     stage.style.setProperty("--i", small.matches ? +(I > .55) : k.toFixed(3)); // phones resize the timeline once, not every frame
     if (stage.classList.contains("playing") !== I > .55) { stage.classList.toggle("playing", I > .55); tint(); }
     if (I < 1 || !box || box.I < 1) box = { V: view.getBoundingClientRect(), S: slot.getBoundingClientRect(), I }; // measured only while the page opens
-    const { V, S } = box, W = V.width, h = V.height, w = mix(S.width, W, k), hh = mix(S.height, h, k);
-    Object.assign(screen.style, { width: w + "px", height: hh + "px", transform: `translate(${mix(S.left - V.left, 0, k)}px,${mix(S.top - V.top, 0, k)}px)`, borderRadius: 6 * (1 - k) + "px" }); foot.style.cssText = screen.style.cssText;
+    const { V, S } = box, W = V.width, h = V.height, w = mix(S.width, W, k), hh = mix(S.height, h, k), X = mix(S.left - V.left, 0, k), Y = mix(S.top - V.top, 0, k);
+    Object.assign(screen.style, { width: w + "px", height: hh + "px", transform: `translate(${X}px,${Y}px)`, borderRadius: 6 * (1 - k) + "px" }); foot.style.cssText = screen.style.cssText;
     const [a, b] = document.querySelectorAll("h1 span"); a.style.transform = `translateX(${-W * .9 * k}px)`; b.style.transform = `translateX(${-W * .55 * k}px)`;
     $("intro").style.visibility = I >= 1 ? "hidden" : ""; $("intro").querySelectorAll("p,figcaption").forEach(p => { p.style.opacity = clamp(1 - I * 3.2); });
 
     if (now !== i) { now = i; near(i); root.style.setProperty("--c", x.colors[0]); tint(); $("clipname").textContent = lower.textContent = x.name; clips.forEach((c, n) => c.classList.toggle("now", n === i)); }
-    const name = (I >= 1 && u > .46 ? "p" : "c") + i; turn(name, i);
+    const name = (I >= 1 && u > .46 ? "p" : "c") + i, own = panels[i].own; turn(name, i);
+    foot.classList.toggle("on", own && I < 1);
+    if (own) { const p = panels[i]; p.el.classList.toggle("title", I < 1); p.el.inert = I < 1; place(p, X, Y, w, hh, I >= 1); if (I < 1) p.base = null; }
     lower.classList.toggle("on", name[0] === "c" && I > .8);
-    if (name[0] === "c" && !own[i].length) drawScene(screen, x.id, I >= 1 ? Math.min(.999, u / .6) : u, x.colors);
-    start(name);
+    if (name[0] === "c" && !own) drawScene(screen, x.id, I >= 1 ? Math.min(.999, u / .6) : u, x.colors);
+    start(own ? "p" + i : name);
 
     // timeline
     const P = at / total, L = strip.offsetWidth, two = n => String(n).padStart(2, "0");
@@ -176,6 +183,7 @@ const Reel = (() => {
       else advance(t, dt);
     } else takeOver(t);
     const to = scrollY; if (Math.abs(to - pos) > 1) pace(dt); pos = still.matches || Math.abs(to - pos) > tall * 1.2 || Math.abs(to - pos) < .5 ? to : pos + (to - pos) * (1 - Math.exp(-dt * (small.matches ? 14 : 8)));
+    const p = panels[now], goal = layer[0] === "p" ? 1 : 0; if (p?.own && p.g !== goal) p.g = still.matches ? goal : clamp(p.g + (goal ? dt : -dt) / GLIDE);
     show(); raf = requestAnimationFrame(tick);
   };
   label();
